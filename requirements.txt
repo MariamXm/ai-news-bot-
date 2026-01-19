@@ -1,0 +1,9 @@
+crewai
+crewai[tools]
+requests
+python-dotenv
+slack_sdk
+gspread
+oauth2client
+openai
+streamlit
