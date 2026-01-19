@@ -10,7 +10,6 @@ from oauth2client.service_account import ServiceAccountCredentials
 from pydantic import BaseModel, Field
 from typing import Type
 
-
 load_dotenv()
 
 NEWS_API_KEY = os.getenv("NEWS_API_KEY")
@@ -33,18 +32,22 @@ class NewsArgs(BaseModel):
     topic: str = Field(..., description="Topic to search news for")
     limit: int = Field(2, description="Number of articles")
 
+
 class SummaryArgs(BaseModel):
     article_text: str = Field(..., description="Text to summarize")
+
 
 class SlackArgs(BaseModel):
     headline: str
     summary: str
     url: str
 
+
 class SheetsArgs(BaseModel):
     headline: str
     summary: str
     url: str
+
 
 class NewsSummary(BaseModel):
     headline: str
@@ -56,7 +59,7 @@ class NewsSummary(BaseModel):
 class NewsFetcherTool(BaseTool):
     name: str = "News Fetcher"
     description: str = "Fetch latest news articles from NewsAPI"
-    args_schema = NewsArgs
+    args_schema: Type[BaseModel] = NewsArgs
 
     def _run(self, topic: str, limit: int = 2):
         url = (
@@ -168,11 +171,12 @@ publish_news_task = Task(
     expected_output="Published summaries",
     agent=news_publisher,
     context=[fetch_news_task],
-    output_json=NewsSummary,  #structured output
-    human_input=False         
+    output_json=NewsSummary,
+    human_input=False
 )
 
-# Crew 
+
+# Crew
 def run_news_bot(topic: str):
     crew = Crew(
         agents=[news_researcher, news_publisher],
@@ -191,3 +195,13 @@ if __name__ == "__main__":
     run_news_bot(topic="technology, crypto")
 
 
+# def run_news_bot(topic: str, limit: int = 2):
+#     crew = Crew(
+#         agents=[news_researcher, news_publisher],
+#         tasks=[fetch_news_task, publish_news_task],
+#         process=Process.sequential,
+#         verbose=False,
+#     )
+
+#     result = crew.kickoff(inputs={"topic": topic, "limit": limit})
+#     return result.raw

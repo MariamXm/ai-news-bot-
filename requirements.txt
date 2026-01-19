@@ -6,4 +6,3 @@ slack_sdk
 gspread
 oauth2client
 openai
-streamlit
